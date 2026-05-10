@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía: Crear una Web con IA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:#2a2a3d;
+  --accent:#7c3aed;--accent2:#06b6d4;--accent3:#f59e0b;
+  --text:#e8e8f0;--muted:#6b6b8a;--green:#10b981;--pink:#ec4899;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.7;}
+.hero{padding:60px 40px 40px;max-width:900px;margin:0 auto;}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.4);color:#a78bfa;padding:6px 14px;border-radius:999px;font-size:12px;font-family:'DM Mono',monospace;letter-spacing:.05em;margin-bottom:24px;}
+.badge::before{content:'●';color:var(--accent);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.1;margin-bottom:16px;}
+h1 span.grad{background:linear-gradient(135deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.subtitle{color:var(--muted);font-size:16px;max-width:560px;margin-bottom:40px;}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;max-width:900px;margin:0 auto 32px;overflow-x:auto;}
+.tab{flex:1;min-width:100px;padding:10px 16px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border-radius:8px;transition:all .2s;white-space:nowrap;}
+.tab.active{background:var(--accent);color:white;}
+.tab:hover:not(.active){color:var(--text);background:var(--surface2);}
+.content{max-width:900px;margin:0 auto;padding:0 40px 80px;}
+.panel{display:none;}.panel.active{display:block;}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 32px;margin-bottom:16px;position:relative;overflow:hidden;transition:border-color .3s;}
+.step-card:hover{border-color:rgba(124,58,237,.4);}
+.step-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity .3s;}
+.step-card:hover::before{opacity:1;}
+.step-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;}
+.step-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2);background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.3);padding:4px 10px;border-radius:6px;white-space:nowrap;margin-top:4px;}
+.step-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.step-tool{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+.step-body{color:#b0b0cc;font-size:15px;line-height:1.8;}
+.code-block{background:#0d0d15;border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:14px 0;font-family:'DM Mono',monospace;font-size:13px;color:#a8b8d0;overflow-x:auto;}
+.code-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;}
+.comment{color:#4a5568;}.keyword{color:#a78bfa;}.string{color:#6ee7b7;}.tag{color:#f9a8d4;}
+.tip{display:flex;gap:12px;padding:14px 18px;border-radius:10px;margin:12px 0;font-size:14px;align-items:flex-start;}
+.tip.info{background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.2);color:#67e8f9;}
+.tip.warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fcd34d;}
+.tip.success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#6ee7b7;}
+.tip-icon{font-size:18px;flex-shrink:0;}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:16px 0;}
+.tool-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px 16px;text-align:center;transition:all .2s;}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.tool-emoji{font-size:28px;margin-bottom:8px;}
+.tool-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.tool-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+.checklist{list-style:none;}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;color:#b0b0cc;}
+.checklist li:last-child{border-bottom:none;}
+.check-icon{color:var(--green);font-size:16px;flex-shrink:0;margin-top:2px;}
+.adv-header{background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(6,182,212,.08));border:1px solid rgba(124,58,237,.3);border-radius:16px;padding:28px 32px;margin-bottom:24px;text-align:center;}
+.adv-header h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:8px;}
+.adv-header p{color:var(--muted);font-size:15px;}
+.demo-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:24px;margin:16px 0;}
+.demo-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent3);letter-spacing:.08em;margin-bottom:16px;text-transform:uppercase;}
+.live-preview{background:white;border-radius:10px;padding:24px;}
+.preview-btn{background:#6366f1;color:white;border:none;padding:10px 20px;border-radius:8px;font-size:14px;cursor:pointer;margin:4px;transition:all .2s;font-family:sans-serif;}
+.preview-btn:hover{background:#4f46e5;transform:translateY(-1px);}
+.preview-btn.outline{background:transparent;border:2px solid #6366f1;color:#6366f1;}
+.preview-btn.outline:hover{background:#6366f1;color:white;}
+.preview-input{width:100%;padding:10px 14px;border:2px solid #e5e7eb;border-radius:8px;font-size:14px;margin-bottom:10px;outline:none;color:#111;transition:border-color .2s;font-family:sans-serif;}
+.preview-input:focus{border-color:#6366f1;}
+.preview-label{font-size:12px;color:#6b7280;margin-bottom:4px;display:block;font-family:sans-serif;}
+.preview-msg{margin-top:10px;font-size:14px;color:#059669;font-family:sans-serif;display:none;padding:10px;background:#ecfdf5;border-radius:8px;}
+.divider{display:flex;align-items:center;gap:16px;margin:32px 0;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.hl{color:var(--accent2);font-weight:500;}.hl-p{color:#a78bfa;font-weight:500;}.hl-g{color:var(--green);font-weight:500;}
+.final-card{background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.1));border:1px solid rgba(124,58,237,.4);border-radius:20px;padding:40px;text-align:center;margin-top:32px;}
+.final-card h3{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:12px;}
+.final-card p{color:var(--muted);margin-bottom:24px;}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn{padding:12px 24px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{background:#6d28d9;transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent2);color:var(--accent2);}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">Guia completa 2025</div>
+  <h1>Crea tu pagina web<br>con <span class="grad">Inteligencia Artificial</span></h1>
+  <p class="subtitle">Desde cero hasta publicada en internet. Sin experiencia necesaria. Con seccion avanzada de interactividad.</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('basico',this)">Fundamentos</button>
+  <button class="tab" onclick="showPanel('codigo',this)">Codigo paso a paso</button>
+  <button class="tab" onclick="showPanel('publicar',this)">Publicar</button>
+  <button class="tab" onclick="showPanel('avanzado',this)">Avanzado</button>
+</div>
+
+<div class="content">
+
+<!-- PANEL BASICO -->
+<div class="panel active" id="panel-basico">
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 01</div>
+      <div>
+        <div class="step-title">Define que queres hacer</div>
+        <div class="step-tool">Antes de abrir cualquier herramienta</div>
+      </div>
+    </div>
+    <div class="step-body">
+      Antes de usar IA, necesitas tener claro el proposito de tu web. Responde estas 3 preguntas:
+      <br><br>
+      <ul style="padding-left:20px;margin-top:8px;">
+        <li style="margin-bottom:8px;"><span class="hl">Para que sirve?</span> Portfolio, negocio, blog, tienda, evento...</li>
+        <li style="margin-bottom:8px;"><span class="hl">Quien la va a ver?</span> Clientes, empleadores, familia, comunidad...</li>
+        <li><span class="hl">Que accion queres que hagan?</span> Que te contacten, compren, lean, se suscriban...</li>
+      </ul>
+      <br>
+      Escribi estas respuestas en un papel o doc. Las vas a usar como prompt para la IA.
+    </div>
+    <div class="tip info">
+      <span class="tip-icon">💡</span>
+      <span>Ejemplo de brief: <em>"Quiero una web para mi negocio de fotografia. La van a ver clientes potenciales. Quiero que me escriban por WhatsApp."</em></span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 02</div>
+      <div>
+        <div class="step-title">Elige tus herramientas de IA</div>
+        <div class="step-tool">Ecosistema de herramientas disponibles</div>
+      </div>
+    </div>
+    <div class="step-body">Existen tres tipos de IA que vas a usar en este proceso:</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-emoji">✍️</div><div class="tool-name">Para el contenido</div><div class="tool-desc">Claude, ChatGPT, Gemini — para escribir textos, copys, descripciones</div></div>
+      <div class="tool-card"><div class="tool-emoji">🎨</div><div class="tool-name">Para el diseño</div><div class="tool-desc">Midjourney, DALL·E, Adobe Firefly — para imagenes y graficos</div></div>
+      <div class="tool-card"><div class="tool-emoji">💻</div><div class="tool-name">Para el codigo</div><div class="tool-desc">Claude, v0.dev, GitHub Copilot — para generar HTML, CSS y JS</div></div>
+      <div class="tool-card"><div class="tool-emoji">🚀</div><div class="tool-name">Para publicar</div><div class="tool-desc">Netlify, Vercel, GitHub Pages — hosting gratis para empezar</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 03</div>
+      <div>
+        <div class="step-title">Genera el texto con IA</div>
+        <div class="step-tool">Claude, ChatGPT o Gemini</div>
+      </div>
+    </div>
+    <div class="step-body">Usa este prompt modelo para generar el contenido de tu web:</div>
+    <div class="code-block">
+      <div class="code-label">PROMPT PARA IA</div>
+      Necesito el texto para una pagina web de [tu negocio/proyecto].<br><br>
+      Generame el contenido para estas secciones:<br>
+      - Encabezado principal (frase impactante + subtitulo)<br>
+      - Seccion "Sobre mi / Sobre nosotros" (3 parrafos)<br>
+      - 3 servicios o caracteristicas principales con descripcion<br>
+      - Llamada a la accion final<br>
+      - Pie de pagina con datos de contacto<br><br>
+      Tono: [profesional / amigable / moderno]<br>
+      Idioma: español
+    </div>
+    <div class="tip success">
+      <span class="tip-icon">✅</span>
+      <span>Cuanto mas detallado sea tu prompt, mejor va a ser el resultado. Incluí ejemplos de webs que te gustan si tenes.</span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 04</div>
+      <div>
+        <div class="step-title">Crea imagenes con IA (opcional)</div>
+        <div class="step-tool">Midjourney, DALL-E, Adobe Firefly</div>
+      </div>
+    </div>
+    <div class="step-body">
+      Si no tenes fotos propias, podes generar imagenes profesionales con IA. Alternativas gratuitas:<br><br>
+      <ul style="padding-left:20px;">
+        <li style="margin-bottom:6px;"><span class="hl-p">Unsplash.com</span> — fotos gratuitas de alta calidad</li>
+        <li style="margin-bottom:6px;"><span class="hl-p">DALL-E en ChatGPT</span> — generacion gratuita limitada</li>
+        <li><span class="hl-p">Adobe Firefly</span> — 25 creditos gratis por mes</li>
+      </ul>
+    </div>
+    <div class="tip warn">
+      <span class="tip-icon">⚠️</span>
+      <span>Si usas IA para imagenes en un negocio real, revisa los terminos de uso de cada plataforma.</span>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL CODIGO -->
+<div class="panel" id="panel-codigo">
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 05</div>
+      <div>
+        <div class="step-title">Genera el HTML con IA</div>
+        <div class="step-tool">Claude o ChatGPT</div>
+      </div>
+    </div>
+    <div class="step-body">Pedile a la IA que te genere el codigo HTML completo. Usa este prompt:</div>
+    <div class="code-block">
+      <div class="code-label">PROMPT PARA GENERAR CODIGO</div>
+      Creame una pagina web en HTML, CSS y JavaScript con este contenido:<br>
+      [pega el texto que generaste en el paso 3]<br><br>
+      Requisitos:<br>
+      - Una sola pagina (landing page)<br>
+      - Diseño moderno y limpio<br>
+      - Que funcione en celulares (responsive)<br>
+      - Un formulario de contacto simple<br>
+      - Que todo este en un solo archivo .html<br><br>
+      Colores principales: [ej: azul oscuro y blanco]
+    </div>
+    <div class="step-body" style="margin-top:16px;">La IA te va a devolver algo asi:</div>
+    <div class="code-block">
+      <div class="code-label">HTML GENERADO POR IA (ejemplo)</div>
+      <span class="tag">&lt;!DOCTYPE html&gt;</span><br>
+      <span class="tag">&lt;html</span> lang=<span class="string">"es"</span><span class="tag">&gt;</span><br>
+      <span class="tag">&lt;head&gt;</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;meta</span> charset=<span class="string">"UTF-8"</span><span class="tag">&gt;</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;title&gt;</span>Mi Pagina Web<span class="tag">&lt;/title&gt;</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;style&gt;</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">/* CSS generado por la IA */</span><br>
+      &nbsp;&nbsp;<span class="tag">&lt;/style&gt;</span><br>
+      <span class="tag">&lt;/head&gt;</span><br>
+      <span class="tag">&lt;body&gt;</span><br>
+      &nbsp;&nbsp;<span class="comment">&lt;!-- Contenido generado --&gt;</span><br>
+      <span class="tag">&lt;/body&gt;</span><br>
+      <span class="tag">&lt;/html&gt;</span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 06</div>
+      <div>
+        <div class="step-title">Guarda y abre el archivo</div>
+        <div class="step-tool">Bloc de notas / VS Code</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ol style="padding-left:20px;line-height:2.2;">
+        <li>Copia todo el codigo que te dio la IA</li>
+        <li>Abre el <span class="hl">Bloc de notas</span> (Windows) o <span class="hl">TextEdit</span> (Mac)</li>
+        <li>Pega el codigo</li>
+        <li>Guarda como <span class="hl-p">index.html</span> (importante: elige "Todos los archivos" en tipo)</li>
+        <li>Doble click en el archivo → se abre en tu navegador</li>
+      </ol>
+    </div>
+    <div class="tip info">
+      <span class="tip-icon">💡</span>
+      <span>Para editar codigo mas comodamente, instala <strong>VS Code</strong> (gratis en code.visualstudio.com). Tiene colores y autocompletado.</span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 07</div>
+      <div>
+        <div class="step-title">Pedile ajustes a la IA</div>
+        <div class="step-tool">Iteracion con IA</div>
+      </div>
+    </div>
+    <div class="step-body">Si algo no te gusta, no edites el codigo a mano todavia. Pediselo a la IA con prompts especificos:</div>
+    <div class="code-block">
+      <div class="code-label">PROMPTS DE AJUSTE</div>
+      <span class="comment"># Cambiar colores</span><br>
+      "Cambia el color del boton principal a verde #22c55e"<br><br>
+      <span class="comment"># Cambiar tipografia</span><br>
+      "Usa la fuente Poppins de Google Fonts"<br><br>
+      <span class="comment"># Agregar seccion</span><br>
+      "Agrega una seccion de testimonios con 3 reviews de clientes"<br><br>
+      <span class="comment"># Cambiar disposicion</span><br>
+      "Hace que las 3 tarjetas de servicios esten en fila horizontal en desktop"
+    </div>
+  </div>
+</div>
+
+<!-- PANEL PUBLICAR -->
+<div class="panel" id="panel-publicar">
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 08</div>
+      <div>
+        <div class="step-title">Publica gratis con Netlify</div>
+        <div class="step-tool">netlify.com — el metodo mas facil</div>
+      </div>
+    </div>
+    <div class="step-body">
+      Netlify es la forma mas rapida de publicar una web. Sin pagar nada:<br><br>
+      <ol style="padding-left:20px;line-height:2.2;">
+        <li>Entra a <span class="hl">netlify.com</span> y crea una cuenta gratuita</li>
+        <li>En el dashboard, busca el cuadro que dice <span class="hl-p">"Deploy manually"</span></li>
+        <li>Arrasta tu carpeta (o tu archivo <span class="hl">index.html</span>) ahi</li>
+        <li>Netlify te da una URL tipo <span class="hl-g">amazing-site-123.netlify.app</span> en segundos</li>
+        <li>Tu web esta en internet!</li>
+      </ol>
+    </div>
+    <div class="tip success">
+      <span class="tip-icon">🎉</span>
+      <span>Con Netlify gratis tenes: hosting, HTTPS automatico, deploy arrastrando y soltando. Mas que suficiente para empezar.</span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 09</div>
+      <div>
+        <div class="step-title">Alternativas de publicacion</div>
+        <div class="step-tool">Otras opciones gratuitas</div>
+      </div>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-emoji">🐙</div><div class="tool-name">GitHub Pages</div><div class="tool-desc">Gratis, ideal si sabes un poco de Git. URL: usuario.github.io</div></div>
+      <div class="tool-card"><div class="tool-emoji">▲</div><div class="tool-name">Vercel</div><div class="tool-desc">Muy popular, excelente para proyectos mas grandes. Gratis.</div></div>
+      <div class="tool-card"><div class="tool-emoji">🔥</div><div class="tool-name">Firebase Hosting</div><div class="tool-desc">De Google, robusto y con 10GB gratis de transferencia.</div></div>
+      <div class="tool-card"><div class="tool-emoji">🌍</div><div class="tool-name">Dominio propio</div><div class="tool-desc">Compra .com en Namecheap, GoDaddy o NIC.ar por ~$10/año</div></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">PASO 10</div>
+      <div>
+        <div class="step-title">Checklist final antes de publicar</div>
+        <div class="step-tool">Revisa todo</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul class="checklist">
+        <li><span class="check-icon">✓</span> El texto no tiene errores ortograficos</li>
+        <li><span class="check-icon">✓</span> Las imagenes cargan correctamente</li>
+        <li><span class="check-icon">✓</span> Probaste en celular (modo responsive del navegador)</li>
+        <li><span class="check-icon">✓</span> El formulario de contacto funciona</li>
+        <li><span class="check-icon">✓</span> Los links llevan a donde corresponde</li>
+        <li><span class="check-icon">✓</span> Pusiste tu informacion de contacto real</li>
+        <li><span class="check-icon">✓</span> La velocidad de carga es aceptable (menos de 3 segundos)</li>
+        <li><span class="check-icon">✓</span> El titulo de la pagina (pestana) es correcto</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL AVANZADO -->
+<div class="panel" id="panel-avanzado">
+  <div class="adv-header">
+    <h2>Seccion Avanzada</h2>
+    <p>Agrega botones, formularios y interactividad real para que tu web no sea solo texto</p>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 01</div>
+      <div>
+        <div class="step-title">Botones que hacen algo</div>
+        <div class="step-tool">HTML + JavaScript basico</div>
+      </div>
+    </div>
+    <div class="step-body">Los botones sin JavaScript no hacen nada util. Esto es lo minimo para que un boton funcione de verdad:</div>
+    <div class="code-block">
+      <div class="code-label">HTML + JS — BOTON QUE ABRE WHATSAPP</div>
+      <span class="tag">&lt;button</span> onclick=<span class="string">"abrirWhatsApp()"</span><span class="tag">&gt;</span>Contactame<span class="tag">&lt;/button&gt;</span><br><br>
+      <span class="tag">&lt;script&gt;</span><br>
+      &nbsp;&nbsp;<span class="keyword">function</span> abrirWhatsApp() {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> numero = <span class="string">"5491112345678"</span>;<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> mensaje = <span class="string">"Hola, vi tu web y me interesa!"</span>;<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;window.open(<span class="string">`https://wa.me/${numero}?text=${mensaje}`</span>);<br>
+      &nbsp;&nbsp;}<br>
+      <span class="tag">&lt;/script&gt;</span>
+    </div>
+    <div class="demo-box">
+      <div class="demo-label">DEMO EN VIVO — Proba los botones</div>
+      <div class="live-preview">
+        <button class="preview-btn" onclick="alert('Boton funcionando! En tu web real abriria WhatsApp.')">💬 Contactame por WhatsApp</button>
+        <button class="preview-btn outline" onclick="document.getElementById('demo-info').style.display='block'">Ver mas info</button>
+        <div id="demo-info" style="display:none;margin-top:12px;padding:12px;background:#f0fdf4;border-radius:8px;font-size:13px;color:#166534;font-family:sans-serif;">
+          Esta informacion aparecio al hacer click. Asi funciona la interactividad basica.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 02</div>
+      <div>
+        <div class="step-title">Formulario de contacto real</div>
+        <div class="step-tool">Con Formspree — gratis, sin backend</div>
+      </div>
+    </div>
+    <div class="step-body">Formspree te permite recibir los mensajes del formulario por email sin saber programacion backend:</div>
+    <div class="code-block">
+      <div class="code-label">PASO 1 — Registrate en formspree.io</div>
+      <span class="comment"># Despues de registrarte, te da un link asi:</span><br>
+      https://formspree.io/f/tu-codigo-unico
+    </div>
+    <div class="code-block">
+      <div class="code-label">PASO 2 — HTML DEL FORMULARIO</div>
+      <span class="tag">&lt;form</span> action=<span class="string">"https://formspree.io/f/TU-ID"</span> method=<span class="string">"POST"</span><span class="tag">&gt;</span><br><br>
+      &nbsp;&nbsp;<span class="tag">&lt;input</span> type=<span class="string">"text"</span> name=<span class="string">"nombre"</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Tu nombre"</span> required<span class="tag">&gt;</span><br><br>
+      &nbsp;&nbsp;<span class="tag">&lt;input</span> type=<span class="string">"email"</span> name=<span class="string">"email"</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"Tu email"</span> required<span class="tag">&gt;</span><br><br>
+      &nbsp;&nbsp;<span class="tag">&lt;textarea</span> name=<span class="string">"mensaje"</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;placeholder=<span class="string">"En que te puedo ayudar?"</span><span class="tag">&gt;&lt;/textarea&gt;</span><br><br>
+      &nbsp;&nbsp;<span class="tag">&lt;button</span> type=<span class="string">"submit"</span><span class="tag">&gt;</span>Enviar<span class="tag">&lt;/button&gt;</span><br>
+      <span class="tag">&lt;/form&gt;</span>
+    </div>
+    <div class="demo-box">
+      <div class="demo-label">DEMO EN VIVO — Formulario de contacto</div>
+      <div class="live-preview">
+        <label class="preview-label">Nombre</label>
+        <input class="preview-input" type="text" placeholder="Tu nombre" id="demoNombre">
+        <label class="preview-label">Email</label>
+        <input class="preview-input" type="email" placeholder="tu@email.com" id="demoEmail">
+        <label class="preview-label">Mensaje</label>
+        <input class="preview-input" type="text" placeholder="En que te puedo ayudar?" id="demoMsg">
+        <button class="preview-btn" style="width:100%;margin:0;" onclick="enviarDemo()">Enviar mensaje</button>
+        <div class="preview-msg" id="demoSuccess">Mensaje enviado! Te contactamos pronto. (Demo — en tu web real llegaria al email)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 03</div>
+      <div>
+        <div class="step-title">Menu hamburguesa para celular</div>
+        <div class="step-tool">Navegacion responsive obligatoria</div>
+      </div>
+    </div>
+    <div class="step-body">El menu que se convierte en tres rayitas en celulares es casi obligatorio. Pidiselo a la IA exactamente asi:</div>
+    <div class="code-block">
+      <div class="code-label">PROMPT PARA IA</div>
+      Agrega un menu de navegacion responsive al codigo anterior.<br>
+      En desktop que se vea horizontal con los links.<br>
+      En celular que se convierta en un boton de tres rayitas que<br>
+      abre/cierra el menu con animacion.<br>
+      Los links del menu son: Inicio, Servicios, Sobre mi, Contacto.
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 04</div>
+      <div>
+        <div class="step-title">Galeria de imagenes con lightbox</div>
+        <div class="step-tool">Las fotos se agrandan al hacer click</div>
+      </div>
+    </div>
+    <div class="step-body">Si tenes un portfolio o negocio visual, una galeria interactiva es esencial:</div>
+    <div class="code-block">
+      <div class="code-label">PROMPT PARA IA</div>
+      Agrega una seccion de galeria de fotos con estas caracteristicas:<br>
+      - Grid de 3 columnas en desktop, 2 en tablet, 1 en celular<br>
+      - Al hacer click en una foto, se abre en grande (efecto lightbox)<br>
+      - Botones para cerrar y navegar entre fotos con flechas<br>
+      - Animacion de fade al abrir/cerrar<br>
+      Usa imagenes de placeholder de picsum.photos por ahora.
+    </div>
+    <div class="tip info">
+      <span class="tip-icon">💡</span>
+      <span>Despues reemplazas las URLs de placeholder por las URLs reales de tus fotos.</span>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 05</div>
+      <div>
+        <div class="step-title">Animaciones al hacer scroll</div>
+        <div class="step-tool">Los elementos aparecen suavemente</div>
+      </div>
+    </div>
+    <div class="step-body">Este efecto hace que tu web se vea mucho mas profesional:</div>
+    <div class="code-block">
+      <div class="code-label">JS — ANIMACIONES AL SCROLL (codigo completo)</div>
+      <span class="tag">&lt;style&gt;</span><br>
+      &nbsp;&nbsp;.fade-in {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;opacity: 0;<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;transform: translateY(30px);<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;transition: all 0.6s ease;<br>
+      &nbsp;&nbsp;}<br>
+      &nbsp;&nbsp;.fade-in.visible {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;opacity: 1;<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;transform: translateY(0);<br>
+      &nbsp;&nbsp;}<br>
+      <span class="tag">&lt;/style&gt;</span><br><br>
+      <span class="tag">&lt;script&gt;</span><br>
+      &nbsp;&nbsp;<span class="keyword">const</span> observer = <span class="keyword">new</span> IntersectionObserver(<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;(entries) => entries.forEach(e => {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (e.isIntersecting)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e.target.classList.add(<span class="string">'visible'</span>);<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;})<br>
+      &nbsp;&nbsp;);<br>
+      &nbsp;&nbsp;document.querySelectorAll(<span class="string">'.fade-in'</span>)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;.forEach(el => observer.observe(el));<br>
+      <span class="tag">&lt;/script&gt;</span>
+    </div>
+    <div class="step-body" style="margin-top:12px;">Despues agrega la clase <span class="hl-p">fade-in</span> a cualquier elemento que quieras que aparezca con ese efecto al scrollear.</div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 06</div>
+      <div>
+        <div class="step-title">Contador de estadisticas animado</div>
+        <div class="step-tool">Numeros que cuentan solos al llegar</div>
+      </div>
+    </div>
+    <div class="step-body">El efecto donde los numeros cuentan solos genera mucha credibilidad:</div>
+    <div class="code-block">
+      <div class="code-label">PROMPT PARA IA</div>
+      Agrega una seccion de estadisticas con 3 numeros que cuenten<br>
+      animados cuando el usuario llega a esa seccion al scrollear.<br>
+      Los numeros son: 150+ clientes, 5 años de experiencia, 98% satisfaccion.<br>
+      Hace el efecto de contador numerico animado con JavaScript puro.
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 07</div>
+      <div>
+        <div class="step-title">Modo oscuro / claro</div>
+        <div class="step-tool">Toggle dark mode ultra moderno</div>
+      </div>
+    </div>
+    <div class="step-body">Un boton para cambiar entre modo oscuro y claro hace que tu web se vea ultra moderna:</div>
+    <div class="code-block">
+      <div class="code-label">PROMPT PARA IA</div>
+      Agrega un boton de toggle de modo oscuro/claro en la esquina<br>
+      superior derecha. Que recuerde la preferencia del usuario con<br>
+      localStorage. Icono de sol para claro y luna para oscuro.<br>
+      Usa variables CSS para los colores para que el cambio sea suave<br>
+      con transition de 0.3s.
+    </div>
+  </div>
+
+  <div class="divider">mas opciones avanzadas</div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 08</div>
+      <div>
+        <div class="step-title">Popup de suscripcion al newsletter</div>
+        <div class="step-tool">Captura emails de visitantes</div>
+      </div>
+    </div>
+    <div class="step-body">
+      Un popup que aparece despues de 5 segundos o al intentar salir de la pagina puede capturar emails de potenciales clientes:<br><br>
+      <ul style="padding-left:20px;line-height:2;">
+        <li><span class="hl">Mailchimp</span> — el mas popular, gratis hasta 500 suscriptores</li>
+        <li><span class="hl">Brevo (ex Sendinblue)</span> — 300 emails/dia gratis</li>
+        <li><span class="hl">Kit (ex ConvertKit)</span> — enfocado en creadores, gratis hasta 1000</li>
+      </ul>
+      <br>Todos te dan un snippet HTML para pegar en tu web.
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 09</div>
+      <div>
+        <div class="step-title">Integra un chatbot de IA</div>
+        <div class="step-tool">Responde preguntas automaticamente</div>
+      </div>
+    </div>
+    <div class="step-body">
+      Podes agregar un chatbot a tu web que responda preguntas de visitantes sin que vos estes presente:<br><br>
+      <ul style="padding-left:20px;line-height:2;">
+        <li><span class="hl">Tidio</span> — chatbot gratis con IA basica integrada</li>
+        <li><span class="hl">Crisp.chat</span> — live chat + bot, tier gratis generoso</li>
+        <li><span class="hl">Botpress</span> — chatbot avanzado con IA, 100% gratis para empezar</li>
+      </ul>
+      <br>Todos te dan un snippet de JavaScript que pegas antes del cierre del body y listo.
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">ADV 10</div>
+      <div>
+        <div class="step-title">Google Analytics — saber quien entra</div>
+        <div class="step-tool">Metricas y estadisticas de visitas</div>
+      </div>
+    </div>
+    <div class="step-body">
+      Con Google Analytics (gratuito) podes ver cuantas personas visitan tu web, de donde vienen y que hacen:<br><br>
+      <ol style="padding-left:20px;line-height:2.2;">
+        <li>Crea cuenta en <span class="hl">analytics.google.com</span></li>
+        <li>Agrega una nueva propiedad con la URL de tu web</li>
+        <li>Google te da un snippet de codigo</li>
+        <li>Pega ese codigo en el <span class="hl-p">&lt;head&gt;</span> de tu HTML</li>
+        <li>En 24-48 horas empezas a ver datos</li>
+      </ol>
+    </div>
+    <div class="tip success">
+      <span class="tip-icon">📊</span>
+      <span>Con los datos de Analytics podes pedirle a la IA: "Segun que el 80% de mis visitantes son de celular, optimiza el CSS de mi web para mobile."</span>
+    </div>
+  </div>
+
+  <div class="final-card">
+    <h3>Ya sabes todo lo que necesitas</h3>
+    <p>Con estos pasos podes crear y publicar una web profesional con interactividad real, usando IA como tu asistente de codigo.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="showPanel('basico',document.querySelectorAll('.tab')[0])">Empezar desde el Paso 1</button>
+      <button class="btn btn-outline" onclick="showPanel('codigo',document.querySelectorAll('.tab')[1])">Ver codigo paso a paso</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showPanel(name, tabEl) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+}
+
+function enviarDemo() {
+  const nombre = document.getElementById('demoNombre').value;
+  const email = document.getElementById('demoEmail').value;
+  if (!nombre || !email) { alert('Por favor completa nombre y email'); return; }
+  document.getElementById('demoSuccess').style.display = 'block';
+}
+</script>
+</body>
+</html>
